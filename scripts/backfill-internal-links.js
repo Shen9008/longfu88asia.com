@@ -8,12 +8,15 @@ const ROOT = path.resolve(__dirname, '..');
 const BLOG_DIR = path.join(ROOT, 'blog');
 const BLOGS_JSON_PATH = path.join(ROOT, 'assets/data/blogs.json');
 
-const PROSE_REGEX =
-  /<div class="article-prose(?: [^"]*)?">\s*([\s\S]*?)\s*<\/div>\s*\n\s*<!-- CTA Block -->/;
-const PROSE_REGEX_ALT =
-  /<div class="article-prose(?: [^"]*)?">\s*([\s\S]*?)\s*<\/div>\s*\n\s*<section class="[^"]*\bblog-inline-cta\b[^"]*"/;
+const PROSE_BLOCK_RE =
+  /(<div class="article-prose(?: [^"]*)?">\s*)([\s\S]*?)(\s*<\/div>(?:\s*<section class="blog-platform-hubs"[\s\S]*?<\/section>)?\s*<section class="section section--tight blog-inline-cta")/;
 
-const STRIP_INTERNAL_LINKS_RE = /<a href="\/blog\/[^"]+"[^>]*>([^<]+)<\/a>/g;
+const { STATIC_HUB_LINKS } = require('./lib/hub-link-map.js');
+const STRIP_HUBS = STATIC_HUB_LINKS.map((h) => h.href.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+const STRIP_INTERNAL_LINKS_RE = new RegExp(
+  `<a href="(\\/blog\\/[^"]+|${STRIP_HUBS})"[^>]*>([^<]+)<\\/a>`,
+  'g',
+);
 
 function getArticlePaths() {
   if (!fs.existsSync(BLOG_DIR)) return [];
@@ -50,15 +53,15 @@ function backfillFile(filePath, blogs, force) {
   let content = fs.readFileSync(filePath, 'utf8');
   const slug = slugFromPath(filePath);
 
-  const match = content.match(PROSE_REGEX) || content.match(PROSE_REGEX_ALT);
+  const match = content.match(PROSE_BLOCK_RE);
   if (!match) {
     return { status: 'skip', reason: 'could not find article-prose block' };
   }
 
-  const originalInnerHtml = match[1];
+  const originalInnerHtml = match[2];
   let innerHtml = originalInnerHtml;
   if (force) {
-    innerHtml = innerHtml.replace(STRIP_INTERNAL_LINKS_RE, '$1');
+    innerHtml = innerHtml.replace(STRIP_INTERNAL_LINKS_RE, '$2');
   }
 
   const blogEntry = blogs.find((b) => b.slug === slug);
@@ -69,8 +72,7 @@ function backfillFile(filePath, blogs, force) {
     return { status: 'skip', reason: 'no links added' };
   }
 
-  const newInner = match[0].replace(match[1], injected);
-  const newContent = content.replace(match[0], newInner);
+  const newContent = content.replace(PROSE_BLOCK_RE, match[1] + injected + match[3]);
 
   fs.writeFileSync(filePath, newContent, 'utf8');
   return { status: 'updated' };

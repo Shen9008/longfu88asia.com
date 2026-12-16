@@ -1,24 +1,22 @@
 'use strict';
 
+const { staticPhraseEntries } = require('./hub-link-map.js');
+
 const EXCLUDED_PHRASES = new Set([
-  'mansion88', 'casino', 'slots', 'online casino', 'live casino',
+  'mansion88',
+  'casino',
+  'slots',
+  'online casino',
 ]);
 
 /**
- * Injects internal links into article body HTML by matching phrases from blogs (focus_keyword, title) to other posts.
- * @param {string} html - Article body HTML
- * @param {Array} blogs - All posts from blogs.json
- * @param {string} currentSlug - Slug of current article (excluded from linking)
- * @param {object} [opts] - Options
- * @param {number} [opts.maxLinks=10] - Max internal links per article
- * @param {number} [opts.maxPerSlug=1] - Max 1 link per target slug
- * @param {Set|string[]} [opts.relatedSlugs] - Slugs from related_posts to prioritize
- * @param {string[]} [opts.excludePhrases] - Additional phrases to exclude from linking
- * @returns {string} HTML with internal links injected
+ * Injects internal links into article body HTML (static hubs + other blog posts).
  */
 function injectInternalLinks(html, blogs, currentSlug, opts = {}) {
-  const maxLinks = opts.maxLinks ?? 10;
+  const maxBlogLinks = opts.maxBlogLinks ?? 8;
+  const maxStaticLinks = opts.maxStaticLinks ?? 6;
   const maxPerSlug = opts.maxPerSlug ?? 1;
+  const maxPerHref = opts.maxPerHref ?? 1;
   const relatedSlugs = opts.relatedSlugs instanceof Set
     ? opts.relatedSlugs
     : new Set(opts.relatedSlugs || []);
@@ -28,62 +26,7 @@ function injectInternalLinks(html, blogs, currentSlug, opts = {}) {
   ]);
 
   if (!html || typeof html !== 'string') return html;
-  if (!blogs?.length) return html;
-
-  const phraseEntries = [];
-
-  for (const b of blogs) {
-    if (b.slug === currentSlug) continue;
-    if (b.focus_keyword && b.focus_keyword.trim().length >= 3) {
-      const phrase = b.focus_keyword.trim();
-      const wordCount = phrase.split(/\s+/).length;
-      if (wordCount < 2) continue;
-      if (excluded.has(phrase.toLowerCase())) continue;
-      phraseEntries.push({ phrase, slug: b.slug });
-    }
-    if (b.title) {
-      const shortTitle = b.title.split(/\s+/).slice(0, 5).join(' ').trim();
-      if (shortTitle.length >= 5 && shortTitle !== (b.focus_keyword || '').trim()) {
-        const wordCount = shortTitle.split(/\s+/).length;
-        if (wordCount < 2) continue;
-        if (excluded.has(shortTitle.toLowerCase())) continue;
-        phraseEntries.push({ phrase: shortTitle, slug: b.slug });
-      }
-    }
-    if (Array.isArray(b.keywords)) {
-      for (const kw of b.keywords) {
-        const phrase = String(kw).trim();
-        const wordCount = phrase.split(/\s+/).length;
-        if (wordCount < 2) continue;
-        if (excluded.has(phrase.toLowerCase())) continue;
-        phraseEntries.push({ phrase, slug: b.slug });
-      }
-    }
-  }
-
-  const seen = new Set();
-  const sorted = phraseEntries
-    .filter((e) => {
-      const key = e.phrase.toLowerCase();
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    })
-    .sort((a, b) => {
-      const aRelated = relatedSlugs.has(a.slug) ? 1 : 0;
-      const bRelated = relatedSlugs.has(b.slug) ? 1 : 0;
-      if (bRelated !== aRelated) return bRelated - aRelated;
-      return b.phrase.length - a.phrase.length;
-    });
-
-  const linkCount = { total: 0, bySlug: {} };
-
-  const existingHrefRe = /href="\/blog\/([^/"]+)(?:\/|")/g;
-  existingHrefRe.lastIndex = 0;
-  let m;
-  while ((m = existingHrefRe.exec(html)) !== null) {
-    linkCount.bySlug[m[1]] = maxPerSlug;
-  }
+  if (!blogs?.length) blogs = [];
 
   function escapeRegex(s) {
     return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -113,29 +56,100 @@ function injectInternalLinks(html, blogs, currentSlug, opts = {}) {
     return lastClose === -1 || lastOpen > lastClose;
   }
 
+  const linkCount = { blog: 0, static: 0, bySlug: {}, byHref: {} };
+
+  const existingBlogRe = /href="\/blog\/([^/."]+)(?:\.html)?"/g;
+  let m;
+  while ((m = existingBlogRe.exec(html)) !== null) {
+    linkCount.bySlug[m[1]] = maxPerSlug;
+  }
+  const existingHrefRe = /href="(\/[^"]+)"/g;
+  while ((m = existingHrefRe.exec(html)) !== null) {
+    if (!m[1].startsWith('/blog/')) {
+      linkCount.byHref[m[1]] = maxPerHref;
+    }
+  }
+
+  function applyLinks(result, entries, budgetKey, buildAnchor) {
+    for (const entry of entries) {
+      if (linkCount[budgetKey] >= (budgetKey === 'blog' ? maxBlogLinks : maxStaticLinks)) break;
+      const { phrase } = entry;
+      if (excluded.has(phrase.toLowerCase())) continue;
+      if (entry.slug && (linkCount.bySlug[entry.slug] || 0) >= maxPerSlug) continue;
+      if (entry.href && (linkCount.byHref[entry.href] || 0) >= maxPerHref) continue;
+
+      const re = new RegExp(escapeRegex(phrase), 'gi');
+      let found = false;
+      result = result.replace(re, (match, offset, fullString) => {
+        if (found) return match;
+        const before = fullString.substring(0, offset);
+        if (isInsideAnchor(before)) return match;
+        if (isInsideHeading(before)) return match;
+        if (linkCount[budgetKey] >= (budgetKey === 'blog' ? maxBlogLinks : maxStaticLinks)) return match;
+
+        found = true;
+        linkCount[budgetKey]++;
+        if (entry.slug) linkCount.bySlug[entry.slug] = maxPerSlug;
+        if (entry.href) linkCount.byHref[entry.href] = maxPerHref;
+
+        return buildAnchor(entry, match);
+      });
+    }
+    return result;
+  }
+
   let result = html;
 
-  for (const { phrase, slug } of sorted) {
-    if (linkCount.total >= maxLinks) break;
-    if ((linkCount.bySlug[slug] || 0) >= maxPerSlug) continue;
+  const staticEntries = staticPhraseEntries();
+  result = applyLinks(result, staticEntries, 'static', (entry, match) =>
+    `<a href="${entry.href}" title="${escapeAttr(entry.title)}">${match}</a>`,
+  );
 
-    const re = new RegExp(escapeRegex(phrase), 'gi');
-    let found = false;
-    result = result.replace(re, (match, offset, fullString) => {
-      if (found) return match;
-      const before = fullString.substring(0, offset);
-      if (isInsideAnchor(before)) return match;
-      if (isInsideHeading(before)) return match;
-      if (linkCount.total >= maxLinks) return match;
-      if ((linkCount.bySlug[slug] || 0) >= maxPerSlug) return match;
-
-      found = true;
-      linkCount.total++;
-      linkCount.bySlug[slug] = (linkCount.bySlug[slug] || 0) + 1;
-
-      return `<a href="/blog/${slug}.html" title="${escapeAttr(phrase)}">${match}</a>`;
-    });
+  const phraseEntries = [];
+  for (const b of blogs) {
+    if (b.slug === currentSlug) continue;
+    if (b.focus_keyword && b.focus_keyword.trim().length >= 3) {
+      const phrase = b.focus_keyword.trim();
+      if (phrase.split(/\s+/).length < 2) continue;
+      if (excluded.has(phrase.toLowerCase())) continue;
+      phraseEntries.push({ phrase, slug: b.slug });
+    }
+    if (b.title) {
+      const shortTitle = b.title.split(/\s+/).slice(0, 5).join(' ').trim();
+      if (shortTitle.length >= 5 && shortTitle !== (b.focus_keyword || '').trim()) {
+        if (shortTitle.split(/\s+/).length < 2) continue;
+        if (excluded.has(shortTitle.toLowerCase())) continue;
+        phraseEntries.push({ phrase: shortTitle, slug: b.slug });
+      }
+    }
+    if (Array.isArray(b.keywords)) {
+      for (const kw of b.keywords) {
+        const phrase = String(kw).trim();
+        if (phrase.split(/\s+/).length < 2) continue;
+        if (excluded.has(phrase.toLowerCase())) continue;
+        phraseEntries.push({ phrase, slug: b.slug });
+      }
+    }
   }
+
+  const seen = new Set();
+  const sortedBlog = phraseEntries
+    .filter((e) => {
+      const key = e.phrase.toLowerCase();
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .sort((a, b) => {
+      const aRelated = relatedSlugs.has(a.slug) ? 1 : 0;
+      const bRelated = relatedSlugs.has(b.slug) ? 1 : 0;
+      if (bRelated !== aRelated) return bRelated - aRelated;
+      return b.phrase.length - a.phrase.length;
+    });
+
+  result = applyLinks(result, sortedBlog, 'blog', (entry, match) =>
+    `<a href="/blog/${entry.slug}" title="${escapeAttr(entry.phrase)}">${match}</a>`,
+  );
 
   return result;
 }

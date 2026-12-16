@@ -14,5 +14,12 @@
 # Canonical URL hygiene (Cloudflare Pages strips .html via 308; keep one hop)
 /index.html / 301
 
+# Prefer HTTPS apex (Cloudflare also upgrades HTTP at the edge; explicit for crawlers)
+http://longfu88asia.com/* https://longfu88asia.com/:splat 301
+http://www.longfu88asia.com/* https://longfu88asia.com/:splat 301
+
 # Prefer non-www
 https://www.longfu88asia.com/* https://longfu88asia.com/:splat 301
+
+# Extensionless canonicals (avoid duplicate /path vs /path/)
+/*/ /:splat 301

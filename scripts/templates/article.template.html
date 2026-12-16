@@ -58,9 +58,12 @@
     "datePublished": "{{PUBLISHED_DATE_ISO}}",
     "dateModified": "{{UPDATED_DATE_ISO}}",
     "author": {
-      "@type": "Organization",
-      "name": "longfu88asia.com",
-      "url": "{{PUBLIC_ORIGIN}}/"
+      "@type": "Person",
+      "name": "Marcus Tan"
+    },
+    "reviewedBy": {
+      "@type": "Person",
+      "name": "Elena Vargas"
     },
     "publisher": {
       "@type": "Organization",
@@ -73,7 +76,7 @@
     },
     "mainEntityOfPage": {
       "@type": "WebPage",
-      "@id": "{{PUBLIC_ORIGIN}}/blog/{{SLUG}}.html"
+      "@id": "{{PUBLIC_ORIGIN}}/blog/{{SLUG}}"
     }
   }
   </script>
@@ -140,6 +143,12 @@
         <p class="blog-article-hero__subtitle">{{EXCERPT}}</p>
         <div class="blog-article-hero__byline">
           <time class="blog-published" datetime="{{PUBLISHED_DATE_ISO}}">{{PUBLISHED_DATE_FORMATTED}}</time>{{ARTICLE_UPDATED_ROW}}
+        
+        <div class="editorial-meta editorial-meta--article" role="contentinfo" aria-label="Editorial disclosure">
+          <p class="editorial-meta__line">Reviewed by <strong>LongFu88 Asia editorial team</strong> · <a href="/about.html#editorial-standards">Editorial standards</a></p>
+          <p class="editorial-meta__note">Independent guide — longfu88asia.com does not operate LongFu88 or accept wagers.</p>
+        </div>
+
         </div>
         <div class="blog-share" aria-label="Share article">
           <span class="blog-share__label">Share</span>
@@ -177,6 +186,23 @@
             {{ARTICLE_BODY}}
           </div>
 
+          
+          <section class="blog-platform-hubs" aria-labelledby="blog-platform-hubs-heading">
+            <h2 id="blog-platform-hubs-heading" class="section__title">Related platform guides</h2>
+            <p class="pre-footer-links__intro">Jump to our main LongFu88 hubs for mechanics, payments, and safer play — complementary to this article.</p>
+            <ul class="blog-platform-hubs__list">
+              <li><a href="/index.html">LongFu88 review (home)</a></li>
+              <li><a href="/live-casino.html">Live casino tables</a></li>
+              <li><a href="/sports-betting.html">Sports betting markets</a></li>
+              <li><a href="/payments.html">Deposits &amp; withdrawals</a></li>
+              <li><a href="/promotions.html">Welcome bonus &amp; VIP</a></li>
+              <li><a href="/licensing.html">Licensing verification</a></li>
+              <li><a href="/longfu88-malaysia.html">Malaysia guide</a></li>
+              <li><a href="/longfu88-vietnam.html">Vietnam guide</a></li>
+              <li><a href="/longfu88-indonesia.html">Indonesia guide</a></li>
+            </ul>
+          </section>
+
           <section class="section section--tight blog-inline-cta" aria-labelledby="blog-inline-cta-heading">
             <div class="cta-banner blog-inline-cta__inner">
               <p class="blog-inline-cta__eyebrow">
@@ -187,7 +213,7 @@
               <p class="blog-inline-cta__text">Compare slots, live dealers, sports coverage, and promotions on LongFu88
                 before you play. Keep sessions within limits you set.</p>
               <div class="hero__actions blog-inline-cta__actions">
-                <a href="https://lngf.lynmonkel.com/?mid=360537_2218129" data-signup-link class="btn btn--gold" target="_blank" rel="noopener noreferrer sponsored"><svg class="icon btn__icon" aria-hidden="true" width="18" height="18"><use href="#icon-gift"/></svg> View promotions</a>
+                <a href="https://lngf.lynmonkel.com/?mid=360537_2218129" data-signup-link class="btn btn--gold" target="_blank" rel="nofollow sponsored noopener noreferrer sponsored"><svg class="icon btn__icon" aria-hidden="true" width="18" height="18"><use href="#icon-gift"/></svg> View promotions</a>
                 <a href="/responsible-gambling.html" class="btn btn--outline"><svg class="icon btn__icon" aria-hidden="true" width="18" height="18"><use href="#icon-shield"/></svg> Responsible gambling</a>
               </div>
             </div>
@@ -209,8 +235,20 @@
           </div>
           <div class="feature-card blog-sidebar-card blog-sidebar-cta">
             <h3 class="blog-sidebar__heading">Explore the site</h3>
+            
+            <ul class="blog-sidebar-hubs">
+              <li><a href="/live-casino.html">Live casino guide</a></li>
+              <li><a href="/sports-betting.html">Sportsbook &amp; Asian handicap</a></li>
+              <li><a href="/payments.html">Payments &amp; withdrawals</a></li>
+              <li><a href="/promotions.html">Bonuses &amp; VIP</a></li>
+              <li><a href="/licensing.html">Licensing &amp; trust</a></li>
+              <li><a href="/help.html">Help centre</a></li>
+              <li><a href="/responsible-gambling.html">Responsible gambling</a></li>
+              <li><a href="/about.html#editorial-standards">Editorial standards</a></li>
+            </ul>
+
             <p class="blog-sidebar-cta__text">Regional guides, payments, licensing basics, and safer play tips.</p>
-            <a href="https://lngf.lynmonkel.com/?mid=360537_2218129" data-signup-link class="btn btn--gold" target="_blank" rel="noopener noreferrer sponsored">View promotions</a>
+            <a href="https://lngf.lynmonkel.com/?mid=360537_2218129" data-signup-link class="btn btn--gold" target="_blank" rel="nofollow sponsored noopener noreferrer sponsored">View promotions</a>
           </div>
         </aside>
       </div>

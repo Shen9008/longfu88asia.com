@@ -3388,6 +3388,134 @@ img {
     margin-top: 1.1rem;
 }
 
+.editorial-meta {
+    margin: 1rem auto 0;
+    padding: 0.85rem 1rem;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    background: rgba(8, 8, 14, 0.55);
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.editorial-meta--home {
+    max-width: var(--lf-container, 72rem);
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
+}
+
+.editorial-meta__line {
+    margin: 0 0 0.35rem;
+    color: var(--lf-text, #e8e8ef);
+}
+
+.editorial-meta__note {
+    margin: 0;
+    color: var(--lf-muted, #9a9aad);
+    font-size: 0.85rem;
+}
+
+.footer__rg-title {
+    font-size: 1rem;
+    font-weight: 700;
+    margin: 1.5rem 0 0.75rem;
+    letter-spacing: 0.02em;
+}
+
+.pre-footer-links__grid {
+    display: grid;
+    gap: 2rem;
+}
+
+@media (min-width: 768px) {
+    .pre-footer-links__grid {
+        grid-template-columns: 1fr 1fr;
+        align-items: start;
+    }
+}
+
+.pre-footer-links__title {
+    font-size: 1.1rem;
+    margin: 0 0 0.5rem;
+}
+
+.pre-footer-links__intro {
+    margin: 0 0 1rem;
+    color: var(--lf-muted, #9a9aad);
+    font-size: 0.92rem;
+    line-height: 1.55;
+    max-width: 40rem;
+}
+
+.pre-footer-links__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 0.35rem 1rem;
+}
+
+@media (min-width: 520px) {
+    .pre-footer-links__list {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+.pre-footer-links__list a {
+    font-size: 0.92rem;
+    text-decoration: none;
+    color: var(--lf-text, #e8e8ef);
+    border-bottom: 1px solid rgba(212, 175, 55, 0.35);
+}
+
+.pre-footer-links__list a:hover {
+    color: var(--lf-gold, #d4af37);
+}
+
+.pre-footer-links__regions {
+    margin: 1rem 0 0;
+    font-size: 0.88rem;
+    color: var(--lf-muted, #9a9aad);
+}
+
+.blog-sidebar-hubs {
+    margin: 0 0 1rem;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 0.4rem;
+    font-size: 0.9rem;
+}
+
+.blog-sidebar-hubs a {
+    text-decoration: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.blog-platform-hubs {
+    margin-top: 1.75rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.blog-platform-hubs__list {
+    margin: 0.75rem 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 0.35rem;
+}
+
+@media (min-width: 600px) {
+    .blog-platform-hubs__list {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+.blog-platform-hubs__list a {
+    font-size: 0.92rem;
+}
+
 .blog-published {
     margin: 0;
     font-size: 0.92rem;

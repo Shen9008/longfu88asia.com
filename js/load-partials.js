@@ -37,7 +37,7 @@
         (root || document).querySelectorAll('[data-signup-link]').forEach(function (el) {
             el.setAttribute('href', url);
             el.setAttribute('target', '_blank');
-            el.setAttribute('rel', 'noopener noreferrer sponsored');
+            el.setAttribute('rel', 'nofollow sponsored noopener noreferrer');
         });
     }
 
@@ -91,10 +91,12 @@
         applySignupLinks(document);
         Promise.all([
             fetch('/partials/header.html').then(function (r) { return r.text(); }),
-            fetch('/partials/footer.html').then(function (r) { return r.text(); })
+            fetch('/partials/footer.html').then(function (r) { return r.text(); }),
+            fetch('/partials/pre-footer-links.html').then(function (r) { return r.ok ? r.text() : ''; }).catch(function () { return ''; })
         ]).then(function (parts) {
             var headerHtml = rewriteLinks(parts[0]);
             var footerHtml = rewriteLinks(parts[1]);
+            var preFooterHtml = rewriteLinks(parts[2] || '');
             var headerPh = document.getElementById('partial-header');
             var footerPh = document.getElementById('partial-footer');
             if (headerPh) {
@@ -104,7 +106,12 @@
                 while (temp.firstChild) parent.insertBefore(temp.firstChild, headerPh);
                 headerPh.remove();
             }
-            if (footerPh) footerPh.outerHTML = footerHtml;
+            if (footerPh) {
+                if (preFooterHtml && !document.querySelector('.pre-footer-links')) {
+                    footerPh.insertAdjacentHTML('beforebegin', preFooterHtml);
+                }
+                footerPh.outerHTML = footerHtml;
+            }
             setActiveNav();
             applySignupLinks(document);
             document.dispatchEvent(new CustomEvent('lf88-partials-ready'));

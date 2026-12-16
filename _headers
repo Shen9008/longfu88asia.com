@@ -1,3 +1,6 @@
+# Preview hosts: X-Robots-Tag is set in functions/_middleware.js (*.pages.dev).
+# Custom headers here do not apply to *.pages.dev per Cloudflare Pages docs.
+
 /*
   Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
   X-Frame-Options: SAMEORIGIN

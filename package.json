@@ -12,8 +12,11 @@
     "backfill": "node scripts/backfill-internal-links.js",
     "backfill:force": "node scripts/backfill-internal-links.js --force",
     "audit:links": "node scripts/audit-internal-links.js",
+    "links:enhance": "node scripts/enhance-static-page-links.mjs && python scripts/patch-blog-link-modules.py && node scripts/backfill-internal-links.js --force",
     "indexnow:submit": "node scripts/submit-indexnow.js",
+    "sitemap:generate": "node scripts/generate-full-sitemap.mjs",
     "sitemap:refresh": "node scripts/refresh-sitemap-lastmod.mjs",
+    "predeploy": "node scripts/generate-full-sitemap.mjs",
     "search:ping": "node scripts/ping-search-engines.mjs",
     "search:recover": "node scripts/refresh-sitemap-lastmod.mjs && node scripts/ping-search-engines.mjs && node scripts/submit-indexnow.js",
     "deploy": "wrangler pages deploy . --project-name=longfu88asia"

@@ -43,7 +43,7 @@
         items.forEach(function (post) {
             var li = document.createElement('li');
             var a = document.createElement('a');
-            a.href = '/blog/' + encodeURIComponent(post.slug || '') + '.html';
+            a.href = '/blog/' + encodeURIComponent(post.slug || '');
             a.textContent = post.title || post.slug;
             li.appendChild(a);
             ul.appendChild(li);
@@ -79,7 +79,7 @@
                 relatedPosts.forEach(function (post) {
                     var li = document.createElement('li');
                     var a = document.createElement('a');
-                    a.href = '/blog/' + encodeURIComponent(post.slug || '') + '.html';
+                    a.href = '/blog/' + encodeURIComponent(post.slug || '');
                     a.innerHTML = '<span class="blog-related-list__title">' + escapeHtml(post.title || post.slug) + '</span>' +
                         (post.excerpt ? '<span class="blog-related-list__excerpt">' + escapeHtml(post.excerpt) + '</span>' : '');
                     li.appendChild(a);
