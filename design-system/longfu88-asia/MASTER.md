@@ -24,7 +24,7 @@
 | Background | `#FAFAF9` | `--color-background` |
 | Text | `#0C0A09` | `--color-text` |
 
-**Color Notes:** Premium dark + gold accent
+**Color Notes:** Premium dark + gold accent. Section marquees use `#eab308` accent bands; spotlights pair generated `images/premium/*.webp` with HUD ring overlays (see `css/section-premium.css`).
 
 ### Typography
 

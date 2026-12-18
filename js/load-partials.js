@@ -116,6 +116,14 @@
             applySignupLinks(document);
             document.dispatchEvent(new CustomEvent('lf88-partials-ready'));
 
+            if (!document.querySelector('script[data-lf-section-visuals]')) {
+                var vis = document.createElement('script');
+                vis.src = '/js/page-section-visuals.js';
+                vis.defer = true;
+                vis.setAttribute('data-lf-section-visuals', '1');
+                document.body.appendChild(vis);
+            }
+
             var main = document.getElementById('main-content');
             if (main) {
                 fetch('/partials/cta-banner.html').then(function (r) { return r.text(); }).then(function (html) {

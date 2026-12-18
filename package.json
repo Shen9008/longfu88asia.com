@@ -2,6 +2,7 @@
   "private": true,
   "scripts": {
     "optimize-images": "node scripts/optimize-images.mjs",
+    "premium:visuals": "node scripts/build-premium-visuals.mjs",
     "serve": "serve .",
     "sync": "node scripts/content-sync.js",
     "sync:all": "node scripts/content-sync.js --all",
