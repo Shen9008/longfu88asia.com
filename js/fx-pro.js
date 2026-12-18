@@ -60,6 +60,28 @@
         });
     }
 
+    /* Scroll reveal for [data-reveal] sections (re-run after partials inject content) */
+    function bindReveal(scope) {
+        if (!('IntersectionObserver' in window)) return;
+        var root = scope && scope.querySelectorAll ? scope : document;
+        root.querySelectorAll('[data-reveal]:not(.is-visible)').forEach(function (el) {
+            var revealObs = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        revealObs.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.1, rootMargin: '0px 0px -8% 0px' });
+            revealObs.observe(el);
+        });
+    }
+
+    bindReveal(document);
+    document.addEventListener('lf88-reveal', function (e) {
+        bindReveal((e.detail && e.detail.root) || document);
+    });
+
     /* Highlight stat pills when hero panel is visible */
     if ('IntersectionObserver' in window) {
         document.querySelectorAll('.hero__panel .stat-pill').forEach(function (pill, i) {

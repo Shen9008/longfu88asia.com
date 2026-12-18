@@ -126,6 +126,20 @@
                     }
                 }).catch(function () {});
 
+                var pageId = document.body.getAttribute('data-page') || '';
+                if (pageId === 'index') {
+                    fetch('/partials/showcase-home.html').then(function (r) {
+                        if (!r.ok) throw new Error('showcase');
+                        return r.text();
+                    }).then(function (html) {
+                        var hero = main.querySelector('.hero--home');
+                        if (hero && !main.querySelector('.showcase-bento')) {
+                            hero.insertAdjacentHTML('afterend', rewriteLinks(html));
+                            document.dispatchEvent(new CustomEvent('lf88-reveal', { detail: { root: main } }));
+                        }
+                    }).catch(function () {});
+                }
+
                 var explorePartial = document.body.getAttribute('data-explore-partial');
                 if (explorePartial) {
                     fetch('/partials/explore-' + explorePartial + '.html').then(function (r) {
@@ -133,6 +147,7 @@
                         return r.text();
                     }).then(function (html) {
                         main.insertAdjacentHTML('beforeend', rewriteLinks(html));
+                        document.dispatchEvent(new CustomEvent('lf88-reveal', { detail: { root: main } }));
                     }).catch(function () {});
                 }
             }

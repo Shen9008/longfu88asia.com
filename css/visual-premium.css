@@ -1,0 +1,218 @@
+/* Premium visuals — bento, game rails, editorial glass (works with fx-pro dark theme) */
+
+.editorial-meta,
+.page-byline {
+    border-color: rgba(255, 255, 255, 0.1);
+    background: rgba(12, 12, 20, 0.72);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+}
+
+.page-byline {
+    color: var(--lf-muted);
+    border-left-color: rgba(255, 59, 59, 0.55);
+}
+
+.page-byline a {
+    color: var(--lf-text);
+}
+
+.showcase-bento__grid {
+    display: grid;
+    gap: 0.85rem;
+    grid-template-columns: 1fr;
+}
+
+@media (min-width: 720px) {
+    .showcase-bento__grid {
+        grid-template-columns: repeat(12, 1fr);
+        grid-auto-rows: minmax(120px, auto);
+    }
+
+    .bento-card--hero {
+        grid-column: span 7;
+        grid-row: span 2;
+    }
+
+    .bento-card--slots {
+        grid-column: span 5;
+    }
+
+    .bento-card--live {
+        grid-column: span 5;
+    }
+
+    .bento-card--sports {
+        grid-column: span 7;
+    }
+}
+
+.bento-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: 11rem;
+    padding: 1rem 1.1rem;
+    border-radius: var(--lf-radius-lg);
+    overflow: hidden;
+    border: 1px solid var(--lf-border);
+    background: var(--lf-card);
+    text-decoration: none;
+    color: var(--lf-text);
+    transition: transform 0.45s var(--lf-ease-out), box-shadow 0.45s, border-color 0.35s;
+    box-shadow: var(--lf-shadow);
+}
+
+.bento-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(255, 59, 59, 0.45);
+    box-shadow: var(--lf-glow), var(--lf-shadow-md);
+}
+
+.bento-card__media {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+}
+
+.bento-card__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.6s var(--lf-ease-out), filter 0.5s;
+}
+
+.bento-card:hover .bento-card__media img {
+    transform: scale(1.05);
+    filter: saturate(1.1) brightness(1.05);
+}
+
+.bento-card__shade {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(180deg, rgba(6, 6, 11, 0.15) 0%, rgba(6, 6, 11, 0.88) 72%);
+}
+
+.bento-card__eyebrow {
+    position: relative;
+    z-index: 2;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--lf-red-bright);
+    margin-bottom: 0.35rem;
+}
+
+.bento-card__title {
+    position: relative;
+    z-index: 2;
+    font-family: var(--font-display);
+    font-size: clamp(1.05rem, 2.2vw, 1.35rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    margin: 0 0 0.35rem;
+}
+
+.bento-card__text {
+    position: relative;
+    z-index: 2;
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--lf-muted);
+    max-width: 36ch;
+}
+
+.game-rail {
+    margin-top: 1.35rem;
+    display: flex;
+    gap: 0.85rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding: 1rem;
+    padding: 0.35rem 0.15rem 0.85rem;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 59, 59, 0.45) transparent;
+}
+
+.game-rail:focus-visible {
+    outline: 2px solid var(--lf-red-bright);
+    outline-offset: 4px;
+}
+
+.game-rail .game-tile {
+    flex: 0 0 min(240px, 78vw);
+    scroll-snap-align: start;
+}
+
+.game-rail__hint {
+    margin: 0.5rem 0 0;
+    font-size: 0.8rem;
+    color: var(--lf-subtle);
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.feature-card--visual .feature-card__thumb a {
+    display: block;
+    height: 100%;
+}
+
+.feature-card--visual .feature-card__thumb img {
+    transition: transform 0.5s var(--lf-ease-out);
+}
+
+.feature-card--visual:hover .feature-card__thumb img {
+    transform: scale(1.04);
+}
+
+.sports-visual-strip {
+    margin-bottom: 1.15rem;
+    border-radius: var(--lf-radius-lg);
+    overflow: hidden;
+    border: 1px solid var(--lf-border);
+    box-shadow: var(--lf-shadow-md);
+}
+
+.feature-card__icon-svg {
+    filter: drop-shadow(0 0 8px rgba(255, 59, 59, 0.35));
+}
+
+[data-reveal].is-visible .bento-card {
+    animation: lf-rise-in 0.65s var(--lf-ease-out) backwards;
+}
+
+[data-reveal].is-visible .showcase-bento__grid > *:nth-child(1) { animation-delay: 0.04s; }
+[data-reveal].is-visible .showcase-bento__grid > *:nth-child(2) { animation-delay: 0.1s; }
+[data-reveal].is-visible .showcase-bento__grid > *:nth-child(3) { animation-delay: 0.16s; }
+[data-reveal].is-visible .showcase-bento__grid > *:nth-child(4) { animation-delay: 0.22s; }
+
+.promo-explore-banner {
+    margin-bottom: 1.15rem;
+    border-radius: var(--lf-radius-lg);
+    overflow: hidden;
+    border: 1px solid var(--lf-border);
+    box-shadow: var(--lf-shadow-md);
+}
+
+.promo-explore-banner__img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 220px;
+    object-fit: cover;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bento-card:hover,
+    .bento-card:hover .bento-card__media img,
+    .feature-card--visual:hover .feature-card__thumb img {
+        transform: none;
+    }
+}

@@ -12,10 +12,29 @@
     /** Subtle gradient accents on thumbnails (helps when many posts share the default art). */
     var CARD_ACCENT_HUES = [352, 28, 48, 200, 265];
 
+    function inferBlogThumb(slug) {
+        var s = String(slug || '').toLowerCase();
+        if (!s) return DEFAULT_BLOG_IMAGE;
+        if (/withdraw|payment|deposit|transaction|cashier|digital-payment/.test(s)) return '/images/hero-payments.webp';
+        if (/login|password|access/.test(s)) return '/images/hero-about.webp';
+        if (/mobile|smartphone/.test(s)) return '/images/hero-home.webp';
+        if (/live|dealer|baccarat|roulette|blackjack|table-game/.test(s)) return '/images/hero-live-casino.webp';
+        if (/sport|football|handicap|betting|league|esport/.test(s)) return '/images/hero-sports.webp';
+        if (/jackpot|slot|megaway|spin/.test(s)) return '/images/games/slot-sweet-bonanza.webp';
+        if (/promo|bonus|cashback|reward|vip|seasonal/.test(s)) return '/images/hero-promotions.webp';
+        if (/fair|trust|secure|licen|gaming-standard/.test(s)) return '/images/hero-trust.webp';
+        if (/habit|risk|responsible|smart-gameplay|managing-risk/.test(s)) return '/images/hero-about.webp';
+        if (/review|ecosystem|popular|community|different|environment/.test(s)) return '/images/hero-trust.webp';
+        return DEFAULT_BLOG_IMAGE;
+    }
+
     function postFeaturedImageSrc(post) {
         var u = post && post.image;
-        if (!u || !String(u).trim()) return DEFAULT_BLOG_IMAGE;
+        if (!u || !String(u).trim()) return inferBlogThumb(post && post.slug);
         u = String(u).trim();
+        if (u === '/images/blog-default.webp' || u === 'images/blog-default.webp') {
+            return inferBlogThumb(post && post.slug);
+        }
         if (/^https?:\/\//i.test(u)) return u;
         return u.indexOf('/') === 0 ? u : '/' + u;
     }
